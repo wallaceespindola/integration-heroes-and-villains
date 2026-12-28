@@ -13,6 +13,7 @@ The characters represent technology-independent concepts. Technologies such as A
 ## The Integration League — Superheroes
 
 ### 1. The Event Master
+
 - **Pattern:** Event-Driven Architecture
 - **Power:** Enables independent systems to communicate through events without knowing each other.
 - **Technology:** Apache Kafka, Amazon EventBridge.
@@ -21,6 +22,7 @@ The characters represent technology-independent concepts. Technologies such as A
 - **Quote:** “Everything begins with an event.”
 
 ### 2. The Gatekeeper
+
 - **Pattern:** API (Application Programming Interface) Gateway
 - **Power:** Provides a unified entrance to distributed services, controlling access and routing.
 - **Technology:** Kong, Spring Cloud Gateway.
@@ -29,6 +31,7 @@ The characters represent technology-independent concepts. Technologies such as A
 - **Quote:** “One entrance. Infinite destinations.”
 
 ### 3. The Multiplier
+
 - **Pattern:** Publish/Subscribe (EIP: Publish-Subscribe Channel)
 - **Power:** Broadcasts a single message to multiple independent subscribers.
 - **Technology:** RabbitMQ, Apache Kafka, Google Cloud Pub/Sub.
@@ -37,6 +40,7 @@ The characters represent technology-independent concepts. Technologies such as A
 - **Quote:** “Send once. Reach everyone.”
 
 ### 4. The Messenger
+
 - **Pattern:** Message Queue (EIP: Point-to-Point Channel)
 - **Power:** Transfers messages asynchronously, buffers workloads and decouples producers from consumers.
 - **Technology:** RabbitMQ, Amazon Simple Queue Service.
@@ -45,6 +49,7 @@ The characters represent technology-independent concepts. Technologies such as A
 - **Quote:** “Your message will find its destination.”
 
 ### 5. The Orchestrator
+
 - **Pattern:** Saga (orchestrated variant; sagas can also be choreographed through events)
 - **Power:** Coordinates a sequence of local transactions and runs compensating actions when a step fails.
 - **Technology:** Temporal, Camunda, Apache Camel (Saga EIP).
@@ -53,6 +58,7 @@ The characters represent technology-independent concepts. Technologies such as A
 - **Quote:** “No mission is complete until every step is complete.”
 
 ### 6. The Circuit Guardian
+
 - **Pattern:** Circuit Breaker
 - **Power:** Isolates failing services to prevent cascading failures.
 - **Technology:** Resilience4j, Polly.
@@ -61,6 +67,7 @@ The characters represent technology-independent concepts. Technologies such as A
 - **Quote:** “One failure shall not destroy us all.”
 
 ### 7. The Navigator
+
 - **Pattern:** Content-Based Router
 - **Power:** Determines the correct destination for a message based on its content.
 - **Technology:** Apache Camel, Spring Integration.
@@ -69,6 +76,7 @@ The characters represent technology-independent concepts. Technologies such as A
 - **Quote:** “Every message has a destination.”
 
 ### 8. The Translator
+
 - **Pattern:** Message Translator
 - **Power:** Enables incompatible systems to communicate by transforming data formats and structures.
 - **Technology:** Apache Camel, MuleSoft.
@@ -76,15 +84,17 @@ The characters represent technology-independent concepts. Technologies such as A
 - **Visual:** Silver shapeshifting hero transforming unfamiliar digital symbols.
 - **Quote:** “Different languages. One understanding.”
 
-### 9. The Event Chronicler
-- **Pattern:** Event Sourcing
-- **Power:** Reconstructs system state from historical events.
-- **Technology:** KurrentDB (formerly EventStoreDB), Axon Framework.
-- **Weakness:** Event evolution and replay complexity.
-- **Visual:** Dark-blue cosmic hero manipulating historical holographic timelines.
-- **Quote:** “The past holds every answer.”
+### 9. The Deduplicator
+
+- **Pattern:** Idempotent Consumer (EIP: Idempotent Receiver)
+- **Power:** Makes processing the same message twice have the same effect as processing it once.
+- **Technology:** Unique constraints in PostgreSQL, Redis, Apache Camel Idempotent Consumer.
+- **Weakness:** Needs a stable message key, and deduplication state that grows and must expire.
+- **Visual:** Ivory-and-indigo armored hero stamping each glowing message with a unique seal while identical copies dissolve.
+- **Quote:** “I have seen you before.”
 
 ### 10. The Outbox Warden
+
 - **Pattern:** Transactional Outbox
 - **Power:** Prevents events from being lost between database transactions and message publication by recording the event atomically with the business update.
 - **Technology:** Debezium, Apache Kafka, PostgreSQL.
@@ -94,15 +104,17 @@ The characters represent technology-independent concepts. Technologies such as A
 
 ## Guest Heroes — Season 1
 
-### The Deduplicator
-- **Pattern:** Idempotent Consumer (EIP: Idempotent Receiver)
-- **Power:** Makes processing the same message twice have the same effect as processing it once.
-- **Technology:** Unique constraints in PostgreSQL, Redis, Apache Camel Idempotent Consumer.
-- **Weakness:** Needs a stable message key, and deduplication state that grows and must expire.
-- **Visual:** Ivory-and-indigo armored hero stamping each glowing message with a unique seal while identical copies dissolve.
-- **Quote:** “I have seen you before.”
+### The Event Chronicler
+
+- **Pattern:** Event Sourcing
+- **Power:** Reconstructs system state from historical events.
+- **Technology:** KurrentDB (formerly EventStoreDB), Axon Framework.
+- **Weakness:** Event evolution and replay complexity.
+- **Visual:** Dark-blue cosmic hero manipulating historical holographic timelines.
+- **Quote:** “The past holds every answer.”
 
 ### The Guardian of Order
+
 - **Pattern:** Resequencer
 - **Power:** Holds early messages and releases them in the correct sequence.
 - **Technology:** Apache Camel Resequencer, Spring Integration Resequencer.
@@ -113,6 +125,7 @@ The characters represent technology-independent concepts. Technologies such as A
 ## League of Villains
 
 ### 1. Dr. Tight Coupling
+
 - **Anti-pattern:** Tight Coupling
 - **Evil power:** Makes systems so dependent on each other that a single change affects everyone.
 - **Nemesis:** The Event Master.
@@ -120,6 +133,7 @@ The characters represent technology-independent concepts. Technologies such as A
 - **Quote:** “If one falls, you all fall.”
 
 ### 2. The Cascade
+
 - **Threat:** Cascading Failure
 - **Evil power:** Transforms a single service failure into a system-wide catastrophe.
 - **Nemesis:** The Circuit Guardian.
@@ -127,14 +141,16 @@ The characters represent technology-independent concepts. Technologies such as A
 - **Quote:** “It only takes one.”
 
 ### 3. The Duplicator
+
 - **Threat:** Duplicate Message Processing
 - **Evil power:** Repeats messages, triggering duplicate payments, orders and unintended transactions.
-- **Nemesis:** The Deduplicator (guest hero).
+- **Nemesis:** The Deduplicator.
 - **Weakness:** Idempotent Consumer (EIP: Idempotent Receiver).
 - **Visual:** Purple villain multiplying into hundreds of holographic clones.
 - **Quote:** “Why charge once when you can charge twice?”
 
 ### 4. The Message Devourer
+
 - **Threat:** Message Loss
 - **Evil power:** Makes critical events disappear without leaving a trace.
 - **Nemesis:** The Outbox Warden.
@@ -142,6 +158,7 @@ The characters represent technology-independent concepts. Technologies such as A
 - **Quote:** “What was never delivered never happened.”
 
 ### 5. Lord Distributed Monolith
+
 - **Anti-pattern:** Distributed Monolith
 - **Evil power:** Creates the illusion of independent microservices while forcing them to deploy and operate together.
 - **Nemesis:** The Event Master.
@@ -149,6 +166,7 @@ The characters represent technology-independent concepts. Technologies such as A
 - **Quote:** “Many services. One prison.”
 
 ### 6. The Sequence Breaker
+
 - **Threat:** Out-of-Order Events
 - **Evil power:** Rearranges the sequence of events, corrupting business state and workflows.
 - **Nemesis:** The Guardian of Order (guest hero).
@@ -157,6 +175,7 @@ The characters represent technology-independent concepts. Technologies such as A
 - **Quote:** “Who says the end cannot come before the beginning?”
 
 ### 7. Retry Storm
+
 - **Anti-pattern:** Uncontrolled Retries
 - **Evil power:** Multiplies failed requests until exhausted services collapse under the pressure.
 - **Nemesis:** The Circuit Guardian.
@@ -164,6 +183,7 @@ The characters represent technology-independent concepts. Technologies such as A
 - **Quote:** “Again. Again. Again!”
 
 ### 8. The Spaghetti King
+
 - **Anti-pattern:** Point-to-Point Integration Spaghetti
 - **Evil power:** Creates countless unmanaged connections until the architecture becomes impossible to maintain.
 - **Nemesis:** The Navigator.
@@ -171,6 +191,7 @@ The characters represent technology-independent concepts. Technologies such as A
 - **Quote:** “Everything connects. Nothing makes sense.”
 
 ### 9. The Schema Shifter
+
 - **Threat:** Breaking Contract Changes
 - **Evil power:** Unexpectedly changes message structures, breaking unsuspecting consumers.
 - **Nemesis:** The Translator.
@@ -178,6 +199,7 @@ The characters represent technology-independent concepts. Technologies such as A
 - **Quote:** “Yesterday's contract means nothing today.”
 
 ### 10. The Double Dealer
+
 - **Anti-pattern:** Dual Writes
 - **Evil power:** Allows a database transaction to succeed while its corresponding event publication fails, leaving systems inconsistent.
 - **Nemesis:** The Outbox Warden.
@@ -187,6 +209,7 @@ The characters represent technology-independent concepts. Technologies such as A
 ## The Final Boss
 
 ### Emperor Entropy — The Architect of Chaos
+
 - **Represents:** Uncontrolled technical debt and architectural erosion.
 - **Strategy:** Encourages shortcuts, undocumented decisions, temporary workarounds, and unnecessary dependencies until systems destroy themselves.
 - **Nemesis:** The entire Integration League.
@@ -205,7 +228,7 @@ The characters represent technology-independent concepts. Technologies such as A
 | The Circuit Guardian | Circuit Breaker | Resilience pattern |
 | The Navigator | Content-Based Router | EIP |
 | The Translator | Message Translator | EIP |
-| The Event Chronicler | Event Sourcing | Persistence pattern |
+| The Deduplicator | Idempotent Consumer | EIP: Idempotent Receiver |
 | The Outbox Warden | Transactional Outbox | Data consistency pattern |
 
 ## The Ultimate Battles
@@ -242,16 +265,27 @@ The characters represent technology-independent concepts. Technologies such as A
 **Season 2 backlog (cast not yet featured):** The Gatekeeper, The Multiplier, The Navigator vs. The Spaghetti King, The Translator vs. The Schema Shifter, Lord Distributed Monolith.
 
 Each episode can feature:
+
 - An original superhero or supervillain illustration.
 - A short comic strip or battle.
 - A real-world architecture scenario.
 - A concise explanation of the pattern, its trade-offs, and the technical takeaway.
+
+## Launch Series — Two Parts
+
+The first publication is a two-part overview, on every platform, from this one repository:
+
+- **Part 1, the heroes:** ten integration patterns, what each one does and what it costs.
+- **Part 2, the villains:** ten failure modes, how to recognize each one and what stops it.
+
+Plan, angles and shared facts: [articles/SERIES_PLAN.md](articles/SERIES_PLAN.md). The episodes below follow later.
 
 ## Article Briefs — Season 1
 
 Working material, not final text. Pick one title, keep the scenario fictional and labeled as such, and verify technical claims before publishing.
 
 ### Episode 1: Event-Driven Architecture
+
 - **Title options:** “Event-Driven Architecture: Everything Begins with an Event” / “Stop Calling, Start Announcing”
 - **Cast:** The Event Master vs. Dr. Tight Coupling
 - **Description:** Introduces the universe and shows how publishing facts instead of calling services removes direct dependencies.
@@ -261,6 +295,7 @@ Working material, not final text. Pick one title, keep the scenario fictional an
 - **When not to use, or limits:** The caller needs an immediate answer, or the system is small and has one team.
 
 ### Episode 2: Synchronous vs. Asynchronous
+
 - **Title options:** “Synchronous vs. Asynchronous: The Battle of Communication” / “Do You Really Need the Answer Now?”
 - **Cast:** The Messenger vs. Dr. Tight Coupling
 - **Description:** A decision guide: what each style costs in latency, availability, consistency and debugging.
@@ -270,6 +305,7 @@ Working material, not final text. Pick one title, keep the scenario fictional an
 - **When not to use, or limits:** Avoid queues for reads and for validation the user must see at once.
 
 ### Episode 3: Saga
+
 - **Title options:** “Saga: The Distributed Transaction War” / “Undo Is a Business Decision”
 - **Cast:** The Orchestrator vs. partial failure
 - **Description:** Explains local transactions, compensating actions and why a saga is not a distributed ACID transaction.
@@ -279,6 +315,7 @@ Working material, not final text. Pick one title, keep the scenario fictional an
 - **When not to use, or limits:** One database can hold the whole operation: use a local transaction.
 
 ### Episode 4: Circuit Breaker
+
 - **Title options:** “Circuit Breaker: The Fall of the Cascade” / “When Retrying Makes It Worse”
 - **Cast:** The Circuit Guardian vs. The Cascade and Retry Storm
 - **Description:** Shows how slow dependencies exhaust callers, and how timeouts, limited retries and breakers work together.
@@ -288,6 +325,7 @@ Working material, not final text. Pick one title, keep the scenario fictional an
 - **When not to use, or limits:** Calls that are in-process, or where no fallback or fast failure is acceptable.
 
 ### Episode 5: Idempotency
+
 - **Title options:** “Idempotency: The Clone Invasion” / “Assume Every Message Arrives Twice”
 - **Cast:** The Deduplicator vs. The Duplicator
 - **Description:** Covers why duplicates are normal with at-least-once delivery, and three ways to neutralize them.
@@ -297,6 +335,7 @@ Working material, not final text. Pick one title, keep the scenario fictional an
 - **When not to use, or limits:** Operations that are already naturally idempotent need no extra store.
 
 ### Episode 6: Transactional Outbox
+
 - **Title options:** “Transactional Outbox: The Missing Event” / “The Bug Between Commit and Publish”
 - **Cast:** The Outbox Warden vs. The Double Dealer and The Message Devourer
 - **Description:** Explains the dual-write problem and compares a polling publisher with change data capture.
@@ -306,6 +345,7 @@ Working material, not final text. Pick one title, keep the scenario fictional an
 - **When not to use, or limits:** Losing an occasional event is acceptable, or the event log itself is the source of truth.
 
 ### Episode 7: Event Sourcing
+
 - **Title options:** “Event Sourcing: Rewriting History” / “Your Database Forgets, Events Do Not”
 - **Cast:** The Event Chronicler (trade-off episode)
 - **Description:** Separates Event Sourcing from Event-Driven Architecture and is honest about the long-term cost.
@@ -315,6 +355,7 @@ Working material, not final text. Pick one title, keep the scenario fictional an
 - **When not to use, or limits:** Simple CRUD, or an audit table would answer the question.
 
 ### Episode 8: Choreography vs. Orchestration
+
 - **Title options:** “Choreography vs. Orchestration: The League Divided” / “Who Is in Charge of This Workflow?”
 - **Cast:** The Event Master vs. The Orchestrator
 - **Description:** Hero against hero: neither is wrong. Compares visibility, coupling and ease of change.
@@ -324,6 +365,7 @@ Working material, not final text. Pick one title, keep the scenario fictional an
 - **When not to use, or limits:** Choreography fits short flows; orchestration fits long flows with compensation. Many systems use both.
 
 ### Episode 9: Eventual Consistency
+
 - **Title options:** “Eventual Consistency: The Time Paradox” / “Correct, Just Not Yet”
 - **Cast:** The Guardian of Order vs. The Sequence Breaker
 - **Description:** Covers stale reads, late events and ordering, and what to show the user in the meantime.
@@ -333,6 +375,7 @@ Working material, not final text. Pick one title, keep the scenario fictional an
 - **When not to use, or limits:** Rules that must hold at every instant belong inside one transactional boundary.
 
 ### Episode 10: The Integration League
+
 - **Title options:** “The Integration League: Saving the Distributed System” / “No Pattern Works Alone”
 - **Cast:** The entire League vs. Emperor Entropy
 - **Description:** Season finale: one system, all patterns, plus the governance that keeps them healthy.
@@ -380,7 +423,7 @@ Lengths are planning targets, so check each platform's current rules. Give each 
 1. **Attack:** the villain appears as a concrete symptom.
 2. **Diagnosis:** why the system allows it.
 3. **Hero:** the pattern, with one diagram.
-4. **Battle:** a short runnable example (Java 25, Spring Boot).
+4. **Battle:** a short runnable example (Java 25), taken from `examples/battles`.
 5. **Weakness:** costs, limits and when not to use it.
 6. **Takeaway:** one sentence, then a link to the next episode.
 
@@ -390,14 +433,14 @@ Lengths are planning targets, so check each platform's current rules. Give each 
 
 | Character | Concept | Priority |
 |---|---|---|
-| The Deduplicator | Idempotent Consumer | Guest hero in episode 5; nemesis of The Duplicator |
+| The Event Chronicler | Event Sourcing (persistence pattern) | Guest hero in episode 7 |
 | The Guardian of Order | Resequencer | Guest hero in episode 9; nemesis of The Sequence Breaker |
 | The Retry Tamer | Retry with backoff and jitter | Later |
 | The Aggregator | Aggregator | Later |
 | The Splitter | Splitter Pattern | Later; pairs with The Aggregator |
 | The Event Keeper | Durable event log and replay | Later; keep distinct from Event Sourcing |
 
-**Merged into the core cast (same pattern, two characters):** The Archivist (Event Sourcing) into The Event Chronicler, The Teleporter (Message Router) into The Navigator, The Silent Guardian (Transactional Outbox) into The Outbox Warden.
+**Merged into the core cast (same pattern, two characters):** The Archivist (Event Sourcing) into The Event Chronicler (guest hero), The Teleporter (Message Router) into The Navigator, The Silent Guardian (Transactional Outbox) into The Outbox Warden.
 
 ## Alternative Branding
 
