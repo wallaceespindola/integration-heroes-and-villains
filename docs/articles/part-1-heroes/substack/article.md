@@ -3,7 +3,7 @@ title: "Write the weakness next to the pattern"
 platform: Substack
 newsletter: Code & Coffee
 author: Wallace Espindola
-description: "A small habit for design notes: every time you name an integration pattern, write its weakness in the same sentence, and say who deals with it."
+description: "A small habit for design notes: every time you name an integration pattern, write its weakness right after it, and say who deals with it."
 tags: [software-architecture, integration-patterns, transactional-outbox, java]
 ---
 
@@ -15,21 +15,19 @@ tags: [software-architecture, integration-patterns, transactional-outbox, java]
 
 # Write the weakness next to the pattern
 
-![Banner](banner.png)
+![Purple and pink light ribbons crossing at a bright point on a dark background, with the words Name the cost](banner.png)
 
-**TL;DR:** When a design note names an integration pattern, write the pattern's weakness in the same sentence and say who handles it. It takes a few minutes, and it turns up missing work, such as the idempotent consumer every outbox needs.
+**TL;DR:** When a design note names an integration pattern, write the pattern's weakness right after it and say who handles it. It takes a few minutes, and it turns up missing work, such as the idempotent consumer every outbox needs.
 
 Hey folks,
 
-Picture a design note for an order service. Halfway down the page there's a line that says "we'll use the outbox pattern to publish order events". Everyone in the review knows the pattern, somebody types "looks good", and the note is approved before the coffee is cold.
+Here's a line I'd expect to find in plenty of design notes: "we'll use the outbox pattern to publish order events". It's correct, and it leaves something out. An outbox can deliver the same event twice. Somebody on the billing side has to be ready for that, and the line doesn't say so. The person who wrote it probably knew. The person who builds the billing consumer three sprints later may not.
 
-That sentence is correct, and it leaves something out. An outbox can deliver the same event twice. Somebody on the billing side has to be ready for that, and the note doesn't say so. The person who wrote it probably knew. The person who builds the billing consumer three sprints later may not.
+I've been putting together a repo called [Integration Heroes and Villains](https://github.com/wallaceespindola/integration-heroes-and-villains), where ten integration patterns are cast as comic heroes. The part of the format I like most is that every hero must have a weakness. This issue is the coffee-length version of what that taught me about design notes. It covers the heroes only; the failure modes they fight get their own issue.
 
-I've been putting together a repo called [Integration Heroes and Villains](https://github.com/wallaceespindola/integration-heroes-and-villains), where ten integration patterns are cast as comic heroes. The part of the format I like most is that every hero must have a weakness, because a hero without one is a boring character. This issue is the coffee-length version of what that taught me about design notes. It covers the heroes only; the failure modes they fight get their own issue.
+## Name the pattern, then the cost
 
-## One sentence, two halves
-
-Whenever you write a pattern's name in a design note, finish the sentence with what the pattern costs and who picks up that cost.
+Whenever you write a pattern's name in a design note, follow it with what the pattern costs and who picks up that cost.
 
 Here's the order service line again, written that way:
 
@@ -113,9 +111,9 @@ If you'd like to see the outbox and the consumer working together first, clone t
 
 ## Wrapping up
 
-So keep naming patterns in your design notes, and give each one a second sentence with its weakness and an owner. Start with the outbox if you have one, since the duplicate is easy to explain and easy to test, and add the others as they come up in real notes.
+So keep naming patterns in your design notes, and follow each one with its weakness and an owner. Start with the outbox if you have one, since the duplicate is easy to explain and easy to test, and add the others as they come up in real notes.
 
-My question for you: which pattern in your system has a weakness that everybody knows and nobody has written down? Hit reply or drop a comment. I read every one.
+My question for you: when you tried it on one of your own notes, which pattern had no owner? Hit reply or drop a comment. I read every one.
 
 **Examples repository:** <https://github.com/wallaceespindola/integration-heroes-and-villains>
 

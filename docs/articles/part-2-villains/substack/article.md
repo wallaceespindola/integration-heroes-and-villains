@@ -15,7 +15,7 @@ tags: [distributed-systems, resilience, integration-patterns, java]
 
 # Go looking for one villain a week
 
-![Banner](banner.png)
+![Gold and pink light ribbons crossing at a bright point on a dark blue background, with the words Hunt one weekly](banner.png)
 
 **TL;DR:** Pick one integration failure mode a week and spend half an hour looking for it in your own system. Start with retries: in a small test, 100 requests became 900 calls because two layers each tried three times.
 
@@ -27,7 +27,7 @@ Nine hundred. I have a test that counts them, and we'll get to it in a minute.
 
 Neither team did anything odd there. Each retry passes its own code review, and you only see the multiplication if you go looking for it across both layers. It's easy to put off until an incident does the looking for you. So this issue is about going first, in small doses: one failure mode per week, half an hour, in your own code.
 
-To make them easier to remember, I drew ten failure modes as comic villains in a repo, [Integration Heroes and Villains](https://github.com/wallaceespindola/integration-heroes-and-villains). The patterns that beat them are the heroes, and they have an issue of their own.
+To make them easier to remember, I cast ten failure modes as comic villains in a repo, [Integration Heroes and Villains](https://github.com/wallaceespindola/integration-heroes-and-villains). This issue is only about the villains. The patterns that beat them get a separate one.
 
 ## Week one: Retry Storm
 

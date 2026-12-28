@@ -1,4 +1,4 @@
-# Eight integration patterns in plain Java 25, tested without a broker
+# Eight integration patterns in plain, tested Java 25
 
 ![Banner with the words Heroes in Java over purple light waves](banner.png)
 
@@ -40,7 +40,7 @@ A Kafka producer or a RabbitMQ template can sit behind `Broker`. In the tests it
 
 ## Transactional Outbox: publish first, mark second
 
-Saving an order and publishing an event are two operations on two systems. The [transactional outbox](https://microservices.io/patterns/data/transactional-outbox.html) stores the event in the same database transaction as the order, and a separate relay sends it afterwards. So `OrderService` never sees a broker:
+Saving an order and publishing an event are two operations on two systems. The [transactional outbox](https://microservices.io/patterns/data/transactional-outbox.html) turns the event into one more row that commits or rolls back with the order. Sending it becomes the job of a relay. So `OrderService` never sees a broker:
 
 ```java
 public void place(String orderId, BigDecimal amount) {
@@ -69,7 +69,7 @@ public int relay() {
 }
 ```
 
-Look at the order of the two statements in the loop. If the process dies between them, the row is still unpublished and the next run sends it again. Swap them and a crash in the same place loses the event for good. The class accepts duplicates to avoid losses, which is at-least-once delivery.
+Look at the order of the two statements in the loop. If the process dies between them, the row is still unpublished and the next run sends it again. Swap them and a crash in the same place loses the event for good. The class accepts duplicates to avoid losses, which is at-least-once delivery. `limitCrashAfterPublishDeliversTwiceWithTheSameId` pins that order.
 
 Two details are easy to miss. Reading the batch and marking each row are separate transactions, so no database transaction stays open during a network call. And an exception from `publish` ends the loop. That keeps later events from overtaking the failed one, but a message the broker always rejects would block everything behind it, so a production relay needs an attempt counter and an alert.
 
@@ -269,7 +269,9 @@ public final class Navigator implements Broker {
 
 The value is in `getOrDefault`. With a plain `get` and a null check, a new message type disappears and no log line mentions it. Here it goes to a channel where somebody can find it.
 
-Because `Navigator`, `Multiplier` and a plain list all implement `Broker`, they nest. A route can point to a multiplier, and the relay can publish to a navigator. `Map.copyOf` makes the routing table immutable, so a change goes through a new object instead of a concurrent modification. The Enterprise Integration Patterns page on the [Content-Based Router](https://www.enterpriseintegrationpatterns.com/patterns/messaging/ContentBasedRouter.html) warns that the router can become a point of frequent maintenance. A map keyed by type stays readable. Once business conditions creep into it, the router owns decisions that belong to the services.
+`defenseNavigatorRoutesByTypeAndKeepsTheUnknown` pins that behavior.
+
+Because `Navigator` and `Multiplier` implement `Broker`, and a method reference such as `list::add` satisfies it, they nest. A route can point to a multiplier, and the relay can publish to a navigator. `Map.copyOf` makes the routing table immutable, so a change goes through a new object instead of a concurrent modification. The Enterprise Integration Patterns page on the [Content-Based Router](https://www.enterpriseintegrationpatterns.com/patterns/messaging/ContentBasedRouter.html) warns that the router can become a point of frequent maintenance. A map keyed by type stays readable. Once business conditions creep into it, the router owns decisions that belong to the services.
 
 ## Message Translator: let the compiler track versions
 
@@ -317,13 +319,13 @@ To run it all you need Java 25 and Maven:
 cd examples/battles && mvn -B verify
 ```
 
-The module has 20 tests in 7 classes. They verify logic, and say nothing about throughput or about how a specific broker behaves.
+The module has 21 tests in 7 classes. They verify logic, and say nothing about throughput or about how a specific broker behaves.
 
 ## Where it doesn't pay off
 
 I wouldn't put these classes in production as they are. Apache Camel and Spring Integration already ship routers, resequencers and idempotent consumers, with persistence and monitoring you'd otherwise build. The small versions are good for learning, for design discussions and for checking what a framework option really does.
 
-The patterns also have a cost each. An outbox adds latency and a table to clean up. Deduplication rows grow until you expire them, and the expiry has to be longer than the oldest message you might replay. If one database holds the whole operation, a local transaction beats a saga. If the caller needs the answer now, a direct call with a timeout is simpler than events.
+The patterns also have a cost each. An outbox adds latency and a table to clean up. Deduplication rows grow until you expire them, and the expiry has to be longer than the oldest message you might replay. Skip the saga when every step writes to the same database, because a plain commit already gives you all or nothing. Skip events when the caller has to wait for the result anyway.
 
 Four things are missing here. The API gateway, the message queue and event-driven architecture as a whole need real infrastructure to mean anything. And I haven't tested concurrency, so the claim about two threads in the Deduplicator rests on the primary key and no test proves it.
 

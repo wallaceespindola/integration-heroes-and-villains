@@ -1,6 +1,7 @@
 <!--
 Meta description: Ten integration patterns read against dated sources from 1987 to 2019, showing how reliability moved from the message channel into application code.
 Tags: enterprise integration patterns, microservices, event-driven architecture, transactional outbox, saga, idempotency, circuit breaker
+Exclusivity: do not publish this version elsewhere for 4 weeks after InfoQ publishes it.
 -->
 
 # From Message Routing to Reliability: Ten Integration Patterns Reconsidered
@@ -25,7 +26,7 @@ An architect who asks for "integration patterns" in a design review can receive 
 
 This article compares them. It takes ten patterns in common use, reads them against dated sources and asks which concerns moved, and to whom. Five of the ten come from the [Enterprise Integration Patterns catalog](https://www.enterpriseintegrationpatterns.com/patterns/messaging/toc.html) (EIP), although one of those is a reliability pattern. The other five come from architecture, microservices and resilience work.
 
-The [companion repository](https://github.com/wallaceespindola/integration-heroes-and-villains) gives each pattern a comic-book name as a memory aid and implements most of them in small Java classes. The names appear once, in the table below. A second article covers the failure modes these patterns are meant to stop.
+The [companion repository](https://github.com/wallaceespindola/integration-heroes-and-villains) gives each pattern a comic-book name as a memory aid and implements most of them in small Java classes. Apart from one class name, the names appear only in the table below. A second article covers the failure modes these patterns are meant to stop.
 
 | Pattern | Name in the repository | Origin | Main concern |
 | --- | --- | --- | --- |
@@ -62,7 +63,7 @@ Two texts published in the same month show the turn.
 
 On 6 March 2014, Martin Fowler described the [circuit breaker](https://martinfowler.com/bliki/CircuitBreaker.html), crediting Michael Nygard's book *Release It* with popularizing it. A protected call is wrapped in an object that monitors for failures. Once failures reach a threshold, further calls return an error without reaching the dependency. There is no message or channel in this pattern. It lives in the caller.
 
-On 25 March 2014, James Lewis and Martin Fowler published [Microservices](https://martinfowler.com/articles/microservices.html). One section is titled "Smart endpoints and dumb pipes" and contrasts the style with products that put "significant smarts into the communication mechanism itself," with the enterprise service bus as its example. Another section, on designing for failure, warns that "any service call could fail due to unavailability of the supplier." On data, the article says these architectures avoid distributed transactions and accept that consistency "may only be eventual consistency and problems are dealt with by compensating operations."
+Between 10 and 25 March 2014, James Lewis and Martin Fowler published [Microservices](https://martinfowler.com/articles/microservices.html) in installments. One section is titled "Smart endpoints and dumb pipes" and contrasts the style with products that put "significant smarts into the communication mechanism itself," with the enterprise service bus as its example. Another section, on designing for failure, warns that "any service call could fail due to unavailability of the supplier." On data, the article says these architectures avoid distributed transactions and accept that consistency "may only be eventual consistency and problems are dealt with by compensating operations."
 
 Taken together, those positions reassign work. If the pipe is simple, something else must detect duplicates, translate formats and decide what to do after a partial failure. If distributed transactions are avoided, something else must undo a half-finished operation. That something is application code, owned by a service team. This is my reading of the consequence; the article itself argues for the style on wider grounds.
 
@@ -86,9 +87,9 @@ Reading the ten patterns this way changes the design question. "Which pattern so
 
 ![Map of ten integration patterns and what each one requires: the saga leads to the outbox, the outbox, queue and publish/subscribe lead to the idempotent consumer, and others lead to correlation IDs, dead-letter channels, versioned contracts, timeouts and spare capacity](diagrams/pattern-obligations.jpg)
 
-*Figure 2: An arrow means "commits you to." Indigo: patterns that move information. Teal: patterns that control entry or handle failure. Amber: obligations that are not patterns in this set of ten.*
+*Figure 2: An arrow means "commits you to." Indigo: patterns that move information. Teal: patterns that control entry or handle failure. Amber: obligations that are not patterns in this set of ten. The saga arrow shows the outbox route; event sourcing is the alternative.*
 
-The longest chain starts at the saga. The [saga description on microservices.io](https://microservices.io/patterns/data/saga.html) notes that a service "must atomically update its database *and* publish a message/event" for the saga to be reliable. That is the outbox. The outbox relay can send twice, so participants need idempotent handling. Idempotent handling needs a stable key and a record of processed messages. A team that approves "a saga" in a design review has approved all four, whether or not the document says so.
+The longest chain starts at the saga. The [saga description on microservices.io](https://microservices.io/patterns/data/saga.html) notes that a service "must atomically update its database *and* publish a message/event" for the saga to be reliable. The page lists two ways to do that, event sourcing and the transactional outbox. With the outbox, the relay can send twice, so participants need idempotent handling. Idempotent handling needs a stable key and a record of processed messages. A team that approves "a saga" on this route has approved all four, whether or not the document says so.
 
 The chain also has a gap that no arrow closes. Sagas lack isolation, so concurrent sagas can see each other's intermediate state. The same page says developers have to design countermeasures for that, along with the compensating transactions themselves. Compensation is a business decision: refunding a payment and cancelling a hotel room are not database rollbacks.
 
@@ -145,7 +146,7 @@ Order matters too. Because so many patterns lead to the idempotent consumer, it 
 
 ## Conclusion
 
-The core set of integration patterns did not swap routing for reliability. Channels, routers and translators are still doing their original jobs, and the failure-handling ideas were in print by 1987 and 2003. What moved is the responsibility. As the middle of the system became simpler, services took over duplicate detection, compensation, atomic publication and failure isolation.
+The core set of integration patterns did not swap routing for reliability. Channels, routers and translators are still doing their original jobs, and compensation and duplicate handling were in print by 1987 and 2003. What moved is the responsibility. As the middle of the system became simpler, services took over duplicate detection, compensation, atomic publication and failure isolation.
 
 That makes the obligations part of the architecture. A design document that names its patterns should also say what each one requires and which team provides it.
 
@@ -154,7 +155,7 @@ That makes the obligations part of the architecture. A design document that name
 - Hector Garcia-Molina and Kenneth Salem, [Sagas](https://www.cs.princeton.edu/research/techreps/598), Princeton University technical report TR-070-87, January 1987
 - Gregor Hohpe and Bobby Woolf, [Enterprise Integration Patterns](https://martinfowler.com/books/eip.html), 2003, and the online [pattern catalog](https://www.enterpriseintegrationpatterns.com/patterns/messaging/toc.html)
 - Martin Fowler, [CircuitBreaker](https://martinfowler.com/bliki/CircuitBreaker.html), 6 March 2014
-- James Lewis and Martin Fowler, [Microservices](https://martinfowler.com/articles/microservices.html), 25 March 2014
+- James Lewis and Martin Fowler, [Microservices](https://martinfowler.com/articles/microservices.html), March 2014 (last installment 25 March)
 - Martin Fowler, [What do you mean by "Event-Driven"?](https://martinfowler.com/articles/201701-event-driven.html), 7 February 2017
 - Gunnar Morling, [Reliable Microservices Data Exchange With the Outbox Pattern](https://debezium.io/blog/2019/02/19/reliable-microservices-data-exchange-with-the-outbox-pattern/), Debezium blog, 19 February 2019
 - Chris Richardson, microservices.io: [Transactional outbox](https://microservices.io/patterns/data/transactional-outbox.html), [Saga](https://microservices.io/patterns/data/saga.html), [API gateway](https://microservices.io/patterns/apigateway.html)

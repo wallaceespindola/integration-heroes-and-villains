@@ -1,5 +1,5 @@
 ---
-title: "Break your integration on purpose: villains as failing tests"
+title: "Break your integration on purpose: villains as attack tests"
 published: false
 description: "Reproduce double charges, lost events, retry storms and out-of-order messages in small Java tests, then add the fix and watch the numbers change."
 tags: java, testing, microservices, distributedsystems
@@ -27,7 +27,7 @@ cd integration-heroes-and-villains/examples/battles
 mvn test -Dtest=DuplicatorTest
 ```
 
-It builds with Maven on Java 25. Drop the `-Dtest` part and you run all 20 tests.
+It builds with Maven on Java 25. Drop the `-Dtest` part and you run all 21 tests.
 
 You usually meet a villain through its symptom, so start there:
 
@@ -225,15 +225,15 @@ Version 2 never arrives, so version 3 waits forever. The class in the repo has n
 
 ## The other villains
 
-Two more have a test in the repo. The rest are about how the system is organized, and I don't know how to put that in a unit test.
+Two more have an attack test in the repo. For The Spaghetti King there's only a defense test, `defenseNewSubscriberNeedsNoProducerChange`. The last two are about how the system is organized, and I don't know how to put that in a unit test.
 
 **The Message Devourer (message loss)** swallows an event without a trace. In `MessageDevourerTest` a `RefundRequested` message reaches a router that has no route for it, and a null check drops it. Sending unknown types to a [dead-letter channel](https://www.enterpriseintegrationpatterns.com/patterns/messaging/DeadLetterChannel.html) keeps the evidence. Messages can get lost in the broker or the consumer too, so you also need durable storage and acknowledgements.
 
 **The Schema Shifter (breaking contract changes)** changes what a field means. `SchemaShifterTest` reads 4990 minor units with the old contract and gets 4,990.00 where the order was 49.90. Version the contract and run contract tests, knowing that a change of meaning with the same syntax can still get past them.
 
-**Dr. Tight Coupling (tight coupling)** shows up when a change in one service forces changes in others. Count how many services you touch to add one consumer. Events reduce that number, although everyone still depends on the event's schema.
-
 **The Spaghetti King (point-to-point integration)** is the diagram nobody can draw anymore, because each new need added one more direct link. A broker with routing gives the links one home. The routing rules then need an owner, or they become the next tangle.
+
+**Dr. Tight Coupling (tight coupling)** shows up when a change in one service forces changes in others. Count how many services you touch to add one consumer. Events reduce that number, although everyone still depends on the event's schema.
 
 **Lord Distributed Monolith (distributed monolith)** has separate services that must be released together. Look at your last few releases: if the same group always ships at once, the boundaries are in the wrong place. Adding events won't move them.
 

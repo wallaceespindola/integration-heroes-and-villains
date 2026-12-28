@@ -385,7 +385,7 @@ for (int request = 0; request < REQUESTS; request++) {
 assertEquals(900, hits.get());
 ```
 
-`RetryStormTest.java`: two layers, three attempts each. With the breaker, the same 100 requests make 10 calls.
+`RetryStormTest.java`: two layers, three attempts each. With one retry layer and a breaker, the same 100 requests make 10 calls.
 
 <!--
 Three times three is nine attempts per request. Each team sees only its own three.
@@ -448,7 +448,7 @@ This is the slide to take home. Start on the second row, with what you see in pr
 Then deliver one of your own messages twice in a test environment and see what happens.
 
 <!--
-Twenty tests in seven classes. The limit tests matter most: they stop people from expecting too much from a pattern.
+Twenty-one tests in seven classes. The limit tests matter most: they stop people from expecting too much from a pattern.
 -->
 
 ---

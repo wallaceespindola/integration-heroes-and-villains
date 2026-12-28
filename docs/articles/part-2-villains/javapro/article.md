@@ -1,4 +1,4 @@
-# Testing for duplicates, lost events and retry storms in Java 25
+# Testing duplicates, lost events and retry storms in Java 25
 
 ![Banner with the words Test the attack over teal and purple light waves](banner.png)
 
@@ -14,7 +14,7 @@ Duplicate deliveries, lost events and retry storms are hard to reproduce by hand
 
 A typical test for a payment consumer sends one message and expects one charge. It passes, and it would also pass if the consumer had no protection at all against a second delivery. The test says nothing about the case that costs money.
 
-I prefer to start from the damage. In the [integration-heroes-and-villains](https://github.com/wallaceespindola/integration-heroes-and-villains) repository, most failure modes have a villain's name, each has a test class, and nearly all test names start with one of three prefixes:
+I prefer to start from the damage. In the [integration-heroes-and-villains](https://github.com/wallaceespindola/integration-heroes-and-villains) repository, most failure modes have a villain's name, seven test classes cover all but two of them, and nearly all test names start with one of three prefixes:
 
 - `attack`: plain code without the pattern. The assertion states the damage, such as two charges.
 - `defense`: the same event against the pattern class. The assertion states the correct result.
@@ -77,7 +77,7 @@ void attackOrderIsSavedButTheEventIsLost() {
 }
 ```
 
-One order, zero events. The two assertions on state matter more than the `assertThrows`, because in production the exception ends up in a log while the order stays without its event.
+The order was saved and nothing was sent. The two assertions on state matter more than the `assertThrows`, because in production the exception ends up in a log while the order stays without its event.
 
 The defense uses the same broken broker, then a working one:
 
@@ -319,7 +319,7 @@ The list equality covers three rules at once. Both finished steps are undone, th
 
 ## Breaking the code to test the tests
 
-So 20 tests in 7 classes pass. That says the code and the tests agree, which is weaker than it sounds. A better question is what the suite would catch. The table shows ten deliberate defects, applied one at a time to a copy of the module, with all the tests run after each:
+So 21 tests in 7 classes pass. That says the code and the tests agree, which is weaker than it sounds. A better question is what the suite would catch. The table shows ten deliberate defects, applied one at a time to a copy of the module, with all the tests run after each:
 
 | Deliberate defect | Result |
 | --- | --- |
@@ -330,13 +330,13 @@ So 20 tests in 7 classes pass. That says the code and the tests agree, which is 
 | Router drops unknown types | Caught, no dead letter |
 | Subscriber failure stops the loop | Caught, exception escapes |
 | Minor units read without decimals | Caught, 4990 instead of 49.90 |
-| Outbox row written in a second transaction | **Missed** |
+| Outbox row written in a second transaction | Caught, 1 order instead of 0 |
 | Retry no longer ignores an open breaker | **Missed** |
 | Resequencer keeps stale messages in its buffer | **Missed** |
 
-The first miss is serious, because it brings the dual write back. There is a test called `defenseRolledBackOrderLeavesNoEvent`, and its name promises to prevent this. It places the same order twice, and the second attempt fails on the primary key of `orders`, before the code reaches the outbox insert. So it never exercises a rollback with both writes in play. The test that closes the gap makes the second write fail: drop the `outbox` table, call `place`, expect an exception and count zero orders. That version passes on the original code and fails on the defect.
+The second transaction is the defect I'd worry about most, because it brings the dual write back, and only one test catches it. `defenseRolledBackOrderLeavesNoEvent` sounds like the right one, but it places the same order twice, and the second attempt fails on the primary key of `orders` before the code reaches the outbox insert. It stays green. `defenseFailedOutboxInsertLeavesNoOrder` makes the second write fail instead: it drops the `outbox` table, calls `place`, expects an exception and counts zero orders. When a pattern joins two writes, test a failure in each of them.
 
-The other two are about cost. With the retry change, the service still gets 10 calls, but callers wait through backoff for a breaker that has already refused them. The stale message never comes out of the resequencer, but it stays in memory. An assertion on output can't see either one. If those costs matter to you, assert on them directly, for example by counting rejected calls in the breaker's metrics.
+The two misses are about cost. With the retry change, the service still gets 10 calls, but callers wait through backoff for a breaker that has already refused them. The stale message never comes out of the resequencer, but it stays in memory. An assertion on output can't see either one. If those costs matter to you, assert on them directly, for example by counting rejected calls in the breaker's metrics.
 
 This is mutation testing by hand. Tools can automate it. For a module this small, ten edits chosen with the failure modes in mind are enough to show where to look.
 

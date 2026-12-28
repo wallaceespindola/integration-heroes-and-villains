@@ -15,7 +15,7 @@ Wallace Espindola, Solution Architect · [GitHub](https://github.com/wallaceespi
 
 **TL;DR:** Retry attempts multiply across layers, so two layers of three turn 100 failing requests into 900 calls. One retry around a circuit breaker cuts that to 10. This article traces both numbers call by call and shows which settings they depend on.
 
-Picture a recommendation service that starts answering 503 on a busy afternoon. The product page calls it through a client library that tries three times. The gateway in front of the product page also tries three times, because someone added that a year earlier for a different reason. Each setting looks modest in its own config file, and nobody has ever seen them on the same screen.
+A recommendation service starts answering 503 on a busy afternoon. The product page calls it through a client library that tries three times. The gateway in front of the product page also tries three times, because someone added that a year earlier for a different reason. Each setting looks modest in its own config file, and nobody has ever seen them on the same screen.
 
 That's an example I made up, but the arithmetic behind it runs as a test in [integration-heroes-and-villains](https://github.com/wallaceespindola/integration-heroes-and-villains). The repo gives integration failure modes and patterns comic names. Of its ten villains, this article needs two: Retry Storm (uncontrolled retries) and The Cascade (cascading failure). Their opponent is The Circuit Guardian (Circuit Breaker), one of the heroes that have their own companion article.
 

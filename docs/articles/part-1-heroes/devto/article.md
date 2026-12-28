@@ -1,5 +1,5 @@
 ---
-title: "Meet ten integration patterns through tests you can run"
+title: "Meet ten integration patterns, seven with tests you can run"
 published: false
 description: "A hands-on tour of ten integration patterns in plain Java 25. Four get a full walkthrough with code and tests, and every one comes with its weakness."
 tags: java, architecture, microservices, testing
@@ -225,7 +225,7 @@ The code has limits as well. The relay assumes a single instance, the saga lives
 
 ## Try it yourself
 
-1. Run `make test` and check that all 20 pass.
+1. Run `make test` and check that all 21 pass.
 2. Open `Multiplier.java`, remove the `try`/`catch` and see which test complains.
 3. In `Navigator.java`, swap `deadLetters` for `_ -> { }` and run `MessageDevourerTest`.
 4. Pick one consumer in your own system and write the "deliver it twice" test for it.

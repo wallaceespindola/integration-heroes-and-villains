@@ -55,6 +55,19 @@ class DoubleDealerTest {
     }
 
     @Test
+    void defenseFailedOutboxInsertLeavesNoOrder() {
+        database.inTransaction(connection -> {
+            try (var drop = connection.prepareStatement("DROP TABLE outbox")) {
+                return drop.execute();
+            }
+        });
+
+        assertThrows(IllegalStateException.class, () -> new OrderService(database).place("order-1", AMOUNT));
+
+        assertEquals(0, Lab.count(database, "orders"));
+    }
+
+    @Test
     void limitCrashAfterPublishDeliversTwiceWithTheSameId() {
         new OrderService(database).place("order-1", AMOUNT);
         var crashing = new OutboxWarden(database, message -> {

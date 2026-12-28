@@ -17,13 +17,13 @@ Wallace Espindola, Solution Architect · [GitHub](https://github.com/wallaceespi
 
 **TL;DR:** Integration patterns get sold on their powers and paid for in operations. This story covers ten of them with the bill attached, then reads a circuit breaker and a saga in Java to find what they leave for you to handle.
 
-Picture an architecture review on a Tuesday afternoon. Someone shares a slide with a box labeled "Saga", and an arrow goes from it to a box labeled "Outbox". There's a circuit breaker in the corner, because there's always a circuit breaker in the corner. Everybody nods, the meeting ends nine minutes early and the design is approved.
+Somebody is on call at a company I just made up. The outbox table is large, the saga is stuck halfway through a booking and the breaker has been open since lunch because one threshold was copied from a tutorial.
 
-Six months later, in the same made-up company, somebody is on call. The outbox table is large, the saga is stuck halfway through a booking and the breaker has been open since lunch because one threshold was copied from a tutorial. Nothing on that slide was wrong. It just left out who does the work once the applause stops.
+Six months earlier all three were boxes on a slide, with the circuit breaker in the corner, because there's always a circuit breaker in the corner. Nothing on that slide was wrong. It just left out who does the work once the applause stops.
 
-My take is that patterns are trade-offs with good marketing. Each one fixes a real problem and hands you a smaller, weirder one to look after. That's usually a good deal, but you should read the contract before you sign it.
+My take is that patterns are trade-offs with good marketing. Each one fixes a real problem and hands you a smaller, weirder one to look after. That's usually a good deal, as long as you know what you're taking on.
 
-To keep the contract readable, I gave ten common patterns a comic-book name and a weakness. The cast and the runnable Java 25 examples live in the [integration-heroes-and-villains](https://github.com/wallaceespindola/integration-heroes-and-villains) repo. This is the heroes' half; the villains, meaning the failure modes they fight, get their own story.
+To make that easy to see, I gave ten common patterns a comic-book name and a weakness. The cast and the runnable Java 25 examples live in the [integration-heroes-and-villains](https://github.com/wallaceespindola/integration-heroes-and-villains) repo. This story is the heroes' half. The villains are failure modes, and they have the other one.
 
 ## Meet the League, then meet the invoice
 
@@ -82,7 +82,7 @@ This is the setup from the repo's `CircuitGuardian`, trimmed to the constructor 
     }
 ```
 
-The power is easy to show. `RetryStormTest` sends 100 requests at a service that always fails. Three immediate attempts in each of two layers produce 900 calls. Through the guardian, the same 100 requests produce 10 calls, and then the breaker opens. (Those are counts from a deterministic test. Your production traffic will have its own opinions.)
+The power is easy to show. `RetryStormTest` sends 100 requests at a service that always fails. Three immediate attempts in each of two layers produce 900 calls. Through the guardian, which keeps a single layer of three attempts, the same 100 requests produce 10 calls, and then the breaker opens. (Those are counts from a deterministic test. Your production traffic will have its own opinions.)
 
 Now the day job. That config has eight numbers in it, and every one is a guess until you've seen real traffic:
 
@@ -125,9 +125,9 @@ The repo's `Orchestrator` fits on a phone screen:
 
 **What if the process dies between the hotel and the payment?** `completed` lives in memory, so the list of things to undo dies too. The comment admits it. Persisting that state is most of what you get from a workflow engine.
 
-**What if "undo hotel" throws?** The exception leaves the loop, and the flight never gets its compensation. You now have a customer with a plane ticket and nowhere to sleep. Real compensations need retries, which means they need to be safe to repeat, which means The Deduplicator is back on the invoice.
+**What if "undo hotel" throws?** The exception leaves the loop, and the flight never gets its compensation. You now have a declined card, a plane ticket nobody paid for and a hotel room that may or may not be cancelled. Real compensations need retries, which means they need to be safe to repeat, which means The Deduplicator is back on the invoice.
 
-**What if the payment timed out but went through?** The failing step isn't in `completed`, so nobody refunds it. A timeout means "I don't know", and this code reads it as "no".
+The nastiest case is a payment that timed out but went through. The failing step isn't in `completed`, so nobody refunds it. A timeout means "I don't know", and this code reads it as "no".
 
 There's also a problem no loop can show. [The saga page on microservices.io](https://microservices.io/patterns/data/saga.html) lists the lack of isolation as a drawback: sagas run concurrently, and they can see each other's half-finished work. Between "do hotel" and "undo hotel", that last room looks sold to everyone else.
 
@@ -135,7 +135,7 @@ None of this makes sagas a bad idea. If the steps live in different services wit
 
 ## When the hero should stay home
 
-Sometimes the cheapest pattern is the one you skip. I'd leave the cape in the closet here:
+I'd leave the cape in the closet here:
 
 | Situation | Skip | Do this |
 | --- | --- | --- |
@@ -152,13 +152,13 @@ The opposite mistake exists too. Skipping the outbox because "the broker is neve
 
 For the next design review, I'd add one line under each pattern on the slide, and it has to answer three things: what new failure this brings, who watches for it and which second pattern it drags in.
 
-For the outbox that might read: "Duplicates after a relay crash. Orders team watches the unpublished row count. Needs idempotent consumers." It takes a minute to write, and it's much harder to nod through.
+For the saga that might read: "Other bookings can see half-finished ones. Booking team watches for stuck sagas. Needs compensations that are safe to repeat." It takes a minute to write, and it's much harder to nod through.
 
 If the line is hard to fill in, talk about that before anything else in the meeting. It's a cheap conversation while the design is still a slide.
 
 ## Wrapping up
 
-All ten patterns earn their place somewhere. The Circuit Guardian turned 900 calls into 10 in that test, and The Orchestrator did undo the hotel. They also need tuning, storage, monitoring and an owner, and that part starts the day after launch.
+All ten patterns earn their place somewhere. One retry layer and a breaker turned 900 calls into 10 in that test, and The Orchestrator did undo the hotel. They also need tuning, storage, monitoring and an owner, and that part starts the day after launch.
 
 So pick the hero for the failure you actually have, and write its day job next to its name. Which pattern in your system has the biggest gap between how it looked on the slide and what it takes to run?
 

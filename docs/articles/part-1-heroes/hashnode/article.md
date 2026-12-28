@@ -1,5 +1,5 @@
 ---
-title: "How the outbox and the idempotent consumer really work together"
+title: "How the outbox and the idempotent consumer work together"
 platform: Hashnode
 author: Wallace Espindola
 subtitle: "Inside a small Java 25 outbox relay and a deduplicating consumer: the order of operations, the crash window and the tests that pin each one"
@@ -9,7 +9,7 @@ tags: [java, microservices, distributed-systems, databases, software-architectur
 
 ![Dark banner with pink and blue light ribbons crossing at a bright point, with the words Outbox meets inbox](banner.png)
 
-# How the outbox and the idempotent consumer really work together
+# How the outbox and the idempotent consumer work together
 
 Wallace Espindola, Solution Architect · [GitHub](https://github.com/wallaceespindola/) · [LinkedIn](https://www.linkedin.com/in/wallaceespindola/)
 
@@ -19,7 +19,7 @@ An order service has two jobs when a customer checks out. It saves the order in 
 
 I wrote the two patterns that deal with this as small Java 25 classes in [integration-heroes-and-villains](https://github.com/wallaceespindola/integration-heroes-and-villains), a repo where each integration pattern is a comic character with a power and a weakness. This article needs two of the ten heroes: The Outbox Warden (Transactional Outbox) and The Deduplicator (Idempotent Consumer). The other eight sit this one out, and a companion article covers the villains, the failure modes these patterns exist for.
 
-The code uses plain JDBC on in-memory H2. The broker is a one-method interface, so a test can replace it with a list or with a lambda that throws. I go through the design in the order a message travels, and for each choice I show the test that fails if somebody changes it. You won't find a production relay or a Kafka setup here.
+The code uses plain JDBC on in-memory H2. The broker is a one-method interface, so a test can replace it with a list or with a lambda that throws. I go through the design in the order a message travels, and where a test pins a choice, I show it. You won't find a production relay or a Kafka setup here.
 
 ## The gap after the commit
 
@@ -43,7 +43,7 @@ Without an outbox, the service commits the order and then publishes. If the brok
     }
 ```
 
-One order, zero events. Publishing before the commit only moves the problem: if the commit then fails, billing has an event for an order that was never saved. The write to the database and the write to the broker can always disagree, whichever goes first.
+The order is there and the event isn't. Publishing before the commit only moves the problem: if the commit then fails, billing has an event for an order that was never saved. The write to the database and the write to the broker can always disagree, whichever goes first.
 
 ## The event becomes a row, and gets its id there
 
@@ -79,6 +79,8 @@ Atomicity also has to hold in the other direction. An order that rolls back must
 
 If someone moves `insertOutbox` into its own transaction ahead of the order insert, the count becomes 2 and the test goes red.
 
+That test has a blind spot. Move the outbox insert into a second transaction *after* the order commits and it stays green, because the duplicate order fails before the outbox insert runs. A separate test, `defenseFailedOutboxInsertLeavesNoOrder`, covers that side: it drops the `outbox` table so the second write fails, and checks that no order was saved.
+
 ## Publish first, mark second
 
 The relay is a short loop. This is the method that does the work, trimmed from `OutboxWarden`:
@@ -105,10 +107,9 @@ The batch is read in one transaction that ends before the first publish, so a sl
 
 The query behind `unpublished` matters as well. Here it is, trimmed to the statement itself:
 
-```java
-        try (var select = connection.prepareStatement("""
+```sql
                 SELECT seq, message_id, type, order_id, version, payload
-                FROM outbox WHERE published = FALSE ORDER BY seq FETCH FIRST 100 ROWS ONLY""");
+                FROM outbox WHERE published = FALSE ORDER BY seq FETCH FIRST 100 ROWS ONLY
 ```
 
 It filters on a flag. You could drop that column and only remember the last `seq` you published, but `seq` is assigned when a row is inserted, and rows become visible when their transaction commits, so row 7 can show up after row 8 has already gone out. A relay that only looks past 8 would never see it. With the flag, row 7 is late and still gets published. (That also means `ORDER BY seq` is a best effort at ordering when several transactions write at once.)

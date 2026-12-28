@@ -35,7 +35,7 @@ assertEquals(1, Lab.count(database, "orders"));
 assertEquals(0, delivered.size());
 ```
 
-One order, zero events. "We retry the publish" is the answer to worry about, since the retry dies with the process. The fix to discuss is a [transactional outbox](https://microservices.io/patterns/data/transactional-outbox.html), which stores the event in the same transaction as the order and lets a separate relay send it.
+The order exists and the event doesn't. "We retry the publish" is the answer to worry about, since the retry dies with the process. The fix to discuss is a [transactional outbox](https://microservices.io/patterns/data/transactional-outbox.html), which stores the event in the same transaction as the order and lets a separate relay send it.
 
 **2. Where does a message go when nobody can handle it?** The Message Devourer (message loss) lives in the gaps after publishing: an unknown type that hits a map lookup and vanishes, or a consumer that acknowledges before it finishes. Ask for the name of the [dead letter channel](https://www.enterpriseintegrationpatterns.com/patterns/messaging/DeadLetterChannel.html), then for the person who looks at it. A dead-letter queue without an alert is a slower way to lose messages. The outbox won't help here, because it only protects the producer side.
 

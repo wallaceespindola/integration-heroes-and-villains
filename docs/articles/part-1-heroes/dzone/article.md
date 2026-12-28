@@ -7,17 +7,17 @@ TL;DR: A reference architecture for an order platform: where ten integration pat
 Suggested topics: architecture, microservices, java, integration, messaging
 -->
 
-# Ten integration patterns in practice: a reference architecture for an order platform
+# Ten integration patterns in practice: a reference architecture
 
 ![Abstract teal and violet light trails on a dark background, with the words "Ten patterns"](banner.jpg)
 
-**TL;DR:** An order platform needs ten integration patterns in four places: the edge, the producer, the transport and the consumer. This article shows the interfaces between them, the failure each one leaves behind, the tests to run in CI (continuous integration) and an order for the rollout.
+**TL;DR:** This reference architecture places ten integration patterns in four parts of an order platform: the edge, the producer, the transport and the consumer. It shows the interfaces between them, the failure each one leaves behind, the tests to run in CI (continuous integration) and an order for the rollout.
 
 Take an example order platform. A customer places an order over HTTP, the order service stores it, billing charges a card, the warehouse reserves stock and a loyalty service adds points. Every step after the first crosses a process boundary, and every one of them can fail after the previous one succeeded.
 
 The patterns that deal with this are well documented one at a time. What I find harder to get from the catalogs is the placement: which component owns the pattern, what it needs from its neighbors and what still goes wrong once it's there. This article works through that for ten patterns, with code from the [companion repository](https://github.com/wallaceespindola/integration-heroes-and-villains), which is Java 25 with H2 and Resilience4j. The repo is a set of small classes with tests. It has no real broker and no deployment, so the parts about running it in production are design advice and I have no production numbers to report.
 
-The repo gives each pattern a character name as a memory aid. I use them once each here so you can find the matching class. A second article covers the same system from the side of its failure modes.
+The repo gives each pattern a character name as a memory aid. I use them once each here so you can find the matching class. Seven of the ten have one; the gateway, the queue and event-driven architecture as a whole don't. A second article covers the same system from the side of its failure modes.
 
 ## Four zones, ten components
 
@@ -124,7 +124,7 @@ The consumer now has to accept that the same message can arrive twice. The Enter
 
 The guarantee stops at the database. If the effect is a call to an external card provider, that call doesn't roll back, and you need to send the provider an idempotency key derived from the message id. Without one, a crash after the provider charged the card and before the local commit leads to a second charge.
 
-Two smaller things to check before reusing the class. It recognizes a duplicate by catching `SQLIntegrityConstraintViolationException`, which works with H2 in the tests. Whether your driver throws that subclass is something to verify against your own database. And `processed_message` grows with every message, so ids need an expiry that is longer than the longest redelivery or replay you intend to support.
+Two smaller things to check before reusing the class. It recognizes a duplicate by catching `SQLIntegrityConstraintViolationException`, which works with H2 in the tests. It won't work as is on PostgreSQL: the driver throws a different exception, and the failed insert aborts the transaction. There, use `INSERT ... ON CONFLICT DO NOTHING` and check the update count. And `processed_message` grows with every message, so ids need an expiry that is longer than the longest redelivery or replay you intend to support.
 
 ## Outbound calls: the breaker inside the retry
 
@@ -183,7 +183,7 @@ The saga row deserves a closer look, because the repo's version is deliberately 
 
 ## The checks that belong in CI
 
-The guarantees above rest on details that a refactoring can undo without anyone noticing, such as which of two lines runs first. The companion repo has 20 tests in 7 classes, and its workflow runs all of them on every pull request with one step:
+The guarantees above rest on details that a refactoring can undo without anyone noticing, such as which of two lines runs first. The companion repo has 21 tests in 7 classes, and its workflow runs all of them on every pull request with one step:
 
 ```yaml
       - name: Build and test
@@ -219,7 +219,7 @@ For a real platform I'd add three checks that the repo doesn't have:
 
 ## A rollout order that keeps each step safe
 
-The order matters because some patterns create work for others. This is how I'd sequence it on an existing platform:
+The order matters because some patterns create work for others. This is how I'd sequence it on a platform that already exchanges messages. If your services mostly call each other over HTTP, do step 4 first.
 
 1. Add `id`, `type`, `orderId` and `version` to the message envelope. Nobody reads them yet, so this is a compatible change if consumers ignore unknown fields.
 2. Make consumers idempotent, starting with the one that moves money. Duplicates are possible already, so this helps before anything else changes.

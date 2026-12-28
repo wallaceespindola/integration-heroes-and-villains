@@ -7,7 +7,7 @@ TL;DR: Ten integration failure modes: the signal that reveals each one, how to c
 Suggested topics: architecture, microservices, java, testing, resilience
 -->
 
-# Integration failure modes in practice: detection, containment and tests
+# Integration failure modes in practice: detect, contain, test
 
 ![Abstract cyan light trails on a dark violet background, with the words "Failure modes"](banner.jpg)
 
@@ -21,7 +21,7 @@ The code is from the [companion repository](https://github.com/wallaceespindola/
 
 ## Start from the symptom
 
-Whoever is on call sees a symptom, and several failure modes can hide behind it. For the five most recognizable ones, the path is short:
+Whoever is on call sees a symptom, and several failure modes can hide behind it. For five recognizable symptoms, the path is short:
 
 ![Triage diagram from symptom to failure mode to countermeasure: charged twice leads to an idempotent consumer, order saved with nothing downstream to a transactional outbox, a cancelled order active again to ordering by key or a resequencer, one slow service slowing everything to timeouts, breaker and limited retry, and services released together to redrawing boundaries](diagrams/symptom-triage.jpg)
 
@@ -217,7 +217,7 @@ The repo's continuous integration (CI) workflow is short, and that's possible be
         run: mvn -B verify
 ```
 
-It runs 20 tests in 7 classes. They come in three kinds, visible in the method names. The `attack` tests prove the failure is real, the `defense` tests prove the countermeasure works, and the `limit` tests pin what the countermeasure doesn't do. I'd keep the third kind even under time pressure. When someone later assumes the resequencer handles lost messages, a green test called `limitOneMissingMessageBlocksTheRest` is hard to argue with.
+It runs 21 tests in 7 classes. All but one, a happy-path check for the saga, come in three kinds, visible in the method names. The `attack` tests prove the failure is real, the `defense` tests prove the countermeasure works, and the `limit` tests pin what the countermeasure doesn't do. I'd keep the third kind even under time pressure. When someone later assumes the resequencer handles lost messages, a green test called `limitOneMissingMessageBlocksTheRest` is hard to argue with.
 
 In your own pipeline, the merge should fail when:
 

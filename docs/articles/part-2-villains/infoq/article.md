@@ -1,6 +1,7 @@
 <!--
 Meta description: Ten integration failure modes rarely act alone. An analysis of how retries, duplicates, loss and disorder feed each other, and where each fix moves the problem.
 Tags: distributed systems, resilience, failure modes, message ordering, idempotency, retries, event-driven architecture
+Exclusivity: do not publish this version elsewhere for 4 weeks after InfoQ publishes it.
 -->
 
 # How Integration Failures Compound: Ten Failure Modes and Their Interactions
@@ -132,7 +133,7 @@ Contract compatibility runs alongside all five. The sequence is a judgment based
 
 ## Testing pairs of failures
 
-A test for each safeguard leaves the interactions uncovered, and the repository has that gap itself. Among its 20 tests, one checks that the outbox delivers twice after a badly timed crash, and another that a consumer charges once when a message is redelivered. No test runs the two together, or replays an old message into a resequencer that has moved on. I would add those next.
+A test for each safeguard leaves the interactions uncovered, and the repository has that gap itself. Among its 21 tests, one checks that the outbox delivers twice after a badly timed crash, and another that a consumer charges once when a message is redelivered. No test runs the two together. One test does replay an old message into the resequencer, which drops it, but none combines a skipped gap with a late event, because the resequencer has no timeout yet. I would add those next.
 
 Pairs are a practical unit. Useful combinations include:
 
@@ -156,7 +157,7 @@ Finally, pairwise review has a cost. Ten failure modes give 45 pairs, and most a
 
 ## Conclusion
 
-The incident at the start needed no exotic fault. It needed one slow dependency and four safeguards configured by people who were each solving a different problem. Amplification made it larger, conversion changed its form and concealment delayed its discovery.
+The incident at the start needed no exotic fault. It needed one slow dependency and four safeguards configured by people who were each solving a different problem. Retries added load and charges, and the replay turned a missing result into a wrong order status.
 
 A design review can catch much of this with one extra question per safeguard: when this works exactly as intended, what does it send to the component next to it? If the answer is a duplicate, a gap, a late event or a silent success, the neighbor has to be ready for it.
 
@@ -168,7 +169,7 @@ A design review can catch much of this with one extra question per safeguard: wh
 
 ## About the author
 
-Wallace Espindola is a Solution Architect who works with Java, Spring Boot, cloud-native and distributed systems. The failure modes in this article are reproduced as tests in his open-source examples repository.
+Wallace Espindola is a Solution Architect who works with Java, Spring Boot, cloud-native and distributed systems. Most of the failure modes in this article are reproduced as tests in his open-source examples repository.
 
 **Examples repository:** <https://github.com/wallaceespindola/integration-heroes-and-villains>
 

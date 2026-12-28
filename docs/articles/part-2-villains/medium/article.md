@@ -1,10 +1,10 @@
 <!--
 Medium metadata
 Tags: Distributed Systems, Software Architecture, Microservices, Reliability, Software Engineering
-Meta description: Lost events, double charges and retry storms usually start as sensible design decisions. An essay on ten recurring failure modes and the assumptions that let them in.
+Meta description: Lost events, double charges and retry storms usually start as sensible design decisions. An essay on ten failure modes and the assumptions behind them.
 -->
 
-# Why do our distributed systems keep failing in the same ten ways?
+# Why do distributed systems fail in the same ten ways?
 
 *Most of these failures begin as a decision that looked fine in review, and was fine, until one bad day.*
 
@@ -16,11 +16,11 @@ Meta description: Lost events, double charges and retry storms usually start as 
 
 An order service saves the order, then publishes an event. Its HTTP client makes up to three attempts, because networks drop packets. The billing consumer acknowledges a message only after the work is done, so nothing gets lost if it crashes. A field in the order event is changed to minor units, because decimals in money are a known source of trouble.
 
-I would approve every one of those in a code review. I suspect most people would. Now give that system one bad afternoon: the broker is unreachable for a minute, a downstream service slows down, a consumer restarts at the wrong moment. The first decision loses an event. The second multiplies the load on a service that's already struggling. The third charges a customer twice, and the fourth reads 49.90 as 4,990.00.
+I would approve every one of those in a code review. I suspect most people would. Now give that system one bad afternoon: the broker is unreachable for a minute, a downstream service slows down, a consumer restarts at the wrong moment, and one consumer is still on the old contract. The first decision loses an event. The second multiplies the load on a service that's already struggling. The third charges a customer twice, and the fourth reads 49.90 as 4,990.00.
 
 That system is an invented example built from real mechanisms. I collected ten of them as comic book villains, with a runnable Java example for most, in [integration-heroes-and-villains](https://github.com/wallaceespindola/integration-heroes-and-villains). The costumes are a memory aid. What interests me here is the question in the title: these failures are documented, named and well understood, so why do we keep building them?
 
-## A failure is a decision plus a day
+## These rarely look like mistakes in review
 
 My answer is that we look for mistakes, and these mostly aren't mistakes at the time we make them.
 
@@ -47,13 +47,13 @@ assertEquals(1, Lab.count(database, "orders"));
 assertEquals(0, delivered.size());
 ```
 
-One order, zero events. In a test, the broken broker is right there in the variable name. In a service it's an ordinary publish call after an ordinary commit, and it will pass every environment where the broker is up.
+The order is saved and nobody downstream will ever hear about it. In a test, the broken broker is right there in the variable name. In a service it's an ordinary publish call after an ordinary commit, and it will pass every environment where the broker is up.
 
-The common defense is a [transactional outbox](https://microservices.io/patterns/data/transactional-outbox.html), which stores the event in the same transaction as the order and publishes it afterwards. It moves the gap somewhere safer, where a crash produces a repeat instead of a loss. That repeat has to be handled by someone, which I'll come back to.
+The common defense is a [transactional outbox](https://microservices.io/patterns/data/transactional-outbox.html), where the event goes into a table as part of the order's own commit and a relay publishes it later. It moves the gap somewhere safer, where a crash produces a repeat instead of a loss. That repeat has to be handled by someone, which I'll come back to.
 
 The Message Devourer is a relative of the dual write: message loss in general. The outbox protects the producer's side only. A message can still vanish in a broker without durable storage, or in a consumer that receives a type it doesn't know and does nothing. That last case is a plain map lookup with a null check, and it looks like defensive programming. In the repo it swallows a refund request without a log line. A [dead letter channel](https://www.enterpriseintegrationpatterns.com/patterns/messaging/DeadLetterChannel.html) gives such messages a place to go, provided a person looks at it from time to time.
 
-With both of these, the failure is silent. No exception reaches a user. The order exists, the dashboard is green, and the first sign of trouble is a warehouse that never shipped.
+Both can fail silently. If the process dies between the commit and the publish, or the consumer ignores the message, nobody gets an exception. The order exists, the dashboard is green, and the first sign of trouble is a warehouse that never shipped.
 
 ## Safety measures that multiply
 
@@ -117,7 +117,7 @@ So the change I'd make is modest. For each arrow in an integration diagram, ask 
 
 Some of those assumptions are perfectly acceptable. If an event only refreshes a cache that expires in a minute, losing one is no drama, and an outbox would be waste. Written down, that's a decision. A year later, when someone starts billing from the same event, the note tells them the ground has shifted.
 
-For the assumptions you can't accept, write the bad day as a test. It takes less than it sounds. In the repo a broken broker is a lambda that throws, and a redelivery is the same method called twice. All 20 tests run without a real broker. They won't tell you how your production broker behaves, but they do force the question of what your code does when the message comes back.
+For the assumptions you can't accept, write the bad day as a test. It takes less than it sounds. In the repo a broken broker is a lambda that throws, and a redelivery is the same method called twice. All 21 tests run without a real broker. They won't tell you how your production broker behaves, but they do force the question of what your code does when the message comes back.
 
 And I'd look at retries as a system property. Somebody should be able to say how many attempts a single user click can cause at the bottom of the call chain. If nobody can, that's the first thing I would go and find out.
 
@@ -133,7 +133,7 @@ Finally, I'm arguing from mechanisms and from a small set of tests. I have no da
 
 ## The same ten ways
 
-We keep failing in the same ways because we keep making the same sensible assumptions, and because the assumption is the one part of the design that never gets written down. The code gets reviewed, the diagram gets approved, and the sentence "this works as long as nothing restarts here" stays in somebody's head until the restart comes.
+We keep failing in the same ways because we keep making the same sensible assumptions, and because the assumption is the one part of the design that never gets written down. Somebody knew that "this works as long as nothing restarts here", and it never reached the pull request.
 
 I find that hopeful. If the failures were exotic, we'd need better tools or cleverer people. Familiar ones can be asked about by anyone in the room, on an ordinary afternoon, with a pen. The companion essay in this series covers the other cast, the ten patterns that answer these failures and what each of them costs.
 

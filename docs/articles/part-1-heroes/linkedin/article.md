@@ -3,7 +3,7 @@ author: Wallace Espindola
 email: wallace.espindola@gmail.com
 linkedin: https://www.linkedin.com/in/wallaceespindola/
 github: https://github.com/wallaceespindola/
-description: A solution architect's order for adopting ten integration patterns, from circuit breaker to API gateway, with what each choice commits you to operate and maintain.
+description: A solution architect's order for adopting ten integration patterns, from circuit breaker to API gateway, and what each choice commits you to operate.
 ---
 
 # Ten integration patterns, and the order I'd adopt them in
@@ -12,7 +12,7 @@ description: A solution architect's order for adopting ten integration patterns,
 
 **TL;DR:** Protect the remote calls you already make, then add a queue together with an idempotent consumer, then the outbox. Events, translation, routing, sagas and a gateway come later, each when a specific problem asks for it.
 
-Picture an order service that calls billing, stock and email over HTTP. It works until billing slows down and checkout slows down with it. Someone draws a new version on the whiteboard, and by the end of the meeting it has a broker, a saga engine and an API gateway.
+An order service calls billing, stock and email over HTTP. It works until billing slows down and checkout slows down with it. Someone draws a new version on the whiteboard, and by the end of the meeting it has a broker, a saga engine and an API gateway.
 
 Each box on that drawing solves something, and each one also has to be operated, monitored and explained to the next person who joins. So I look at two things before adding one: which failure it removes, and what it commits us to afterwards.
 
@@ -53,7 +53,7 @@ public void place(String orderId, BigDecimal amount) {
 
 `OrderService` never talks to the broker. A separate relay reads the table and publishes, so if the broker is down the event waits.
 
-This is why deduplication comes earlier in my order. The relay can crash after publishing and before marking the row, and then it publishes again. [The pattern's own description](https://microservices.io/patterns/data/transactional-outbox.html) lists this and concludes that the consumer must be idempotent. If you add the outbox first, you've swapped lost events for duplicated ones.
+This is why deduplication comes earlier in my order. If the relay stops between sending an event and marking its row, the next run sends that event a second time. [The pattern's own description](https://microservices.io/patterns/data/transactional-outbox.html) lists this and concludes that the consumer must be idempotent. If you add the outbox first, you've swapped lost events for duplicated ones.
 
 You also take on a relay to run and some publication latency. If losing an occasional event is acceptable (a page-view counter, say), skip it.
 

@@ -9,7 +9,7 @@ Sources of truth: [../context.md](../context.md) for names and trade-offs, `exam
 
 ## Shared facts (verified in this repo)
 
-- `make test` runs 20 JUnit tests in 7 classes on Java 25, H2 and Resilience4j 2.4.0. No broker is involved: the
+- `make test` runs 21 JUnit tests in 7 classes on Java 25, H2 and Resilience4j 2.4.0. No broker is involved: the
   `Broker` interface is a lambda or a list in the tests.
 - `RetryStormTest`: 100 requests with 3 immediate attempts in 2 layers produce 900 calls to the failing service. With
   the breaker (window 10, threshold 50%) and one 3-attempt retry, the same 100 requests produce 10 calls, then the
@@ -41,27 +41,27 @@ Sources of truth: [../context.md](../context.md) for names and trade-offs, `exam
 
 | Platform | Angle | Title | Code | Diagrams |
 | --- | --- | --- | --- | --- |
-| Dev.to | Hands-on tour, with a runnable test for most heroes | Meet ten integration patterns through tests you can run | `Multiplier`, `Navigator`, `Translator`, `Deduplicator` | hero-map |
-| DZone | Reference architecture: where each pattern sits, its interfaces and failure modes | Ten integration patterns in practice: a reference architecture for an order platform | `OutboxWarden`, `Deduplicator`, `CircuitGuardian` | hero-map, outbox-to-consumer |
-| Medium | Essay: naming patterns as characters makes their weaknesses easier to discuss | What if every integration pattern had a weakness we said out loud? | `Deduplicator.handle` at most | hero-map |
+| Dev.to | Hands-on tour, with a runnable test for most heroes | Meet ten integration patterns, seven with tests you can run | `Multiplier`, `Navigator`, `Translator`, `Deduplicator` | hero-map |
+| DZone | Reference architecture: where each pattern sits, its interfaces and failure modes | Ten integration patterns in practice: a reference architecture | `OutboxWarden`, `Deduplicator`, `CircuitGuardian` | hero-map, outbox-to-consumer |
+| Medium | Essay: naming patterns as characters makes their weaknesses easier to discuss | What if we said every integration pattern's weakness? | `Deduplicator.handle` at most | hero-map |
 | LinkedIn | Which pattern first, and what each choice commits you to | Ten integration patterns, and the order I'd adopt them in | short `Navigator` or `OrderService` snippet | hero-map |
 | Substack | Habit: put a pattern's weakness next to its name in every design note | Write the weakness next to the pattern | one short snippet | outbox-to-consumer |
 | InfoQ | Analysis: how the core set moved from message routing to reliability | From Message Routing to Reliability: Ten Integration Patterns Reconsidered | none or one short call | own originals (JPEG) |
-| JavaPro | Code walkthrough of the hero classes | Eight integration patterns in plain Java 25, tested without a broker | all hero classes | own originals |
-| Hashnode | Build log: outbox plus idempotent consumer, and why each needs the other | How the outbox and the idempotent consumer really work together | `OutboxWarden`, `Deduplicator`, tests | outbox-to-consumer |
+| JavaPro | Code walkthrough of the hero classes | Eight integration patterns in plain, tested Java 25 | all hero classes | own originals |
+| Hashnode | Build log: outbox plus idempotent consumer, and why each needs the other | How the outbox and the idempotent consumer work together | `OutboxWarden`, `Deduplicator`, tests | outbox-to-consumer |
 | HackerNoon | Contrarian: patterns are trade-offs with good marketing | Every integration pattern is a superhero with a day job | `CircuitGuardian`, `Orchestrator` | hero-map, breaker-states |
 
 ## Part 2: the villains
 
 | Platform | Angle | Title | Code | Diagrams |
 | --- | --- | --- | --- | --- |
-| Dev.to | Reproduce each failure in a test, then fix it | Break your integration on purpose: villains as failing tests | `DuplicatorTest`, `DoubleDealerTest`, `RetryStormTest`, `SequenceBreakerTest` | symptom-triage |
-| DZone | Failure-mode analysis: detection signals, containment and CI checks | Integration failure modes in practice: detection, containment and tests | `RetryStormTest`, `Navigator`, `GuardianOfOrder` | villain-map, symptom-triage |
-| Medium | Essay: most incidents are ordinary design decisions meeting a bad day | Why do our distributed systems keep failing in the same ten ways? | one short snippet | villain-map |
+| Dev.to | Reproduce each failure in a test, then fix it | Break your integration on purpose: villains as attack tests | `DuplicatorTest`, `DoubleDealerTest`, `RetryStormTest`, `SequenceBreakerTest` | symptom-triage |
+| DZone | Failure-mode analysis: detection signals, containment and CI checks | Integration failure modes in practice: detect, contain, test | `RetryStormTest`, `Navigator`, `GuardianOfOrder` | villain-map, symptom-triage |
+| Medium | Essay: most incidents are ordinary design decisions meeting a bad day | Why do distributed systems fail in the same ten ways? | one short snippet | villain-map |
 | LinkedIn | Design review: the question that exposes each villain | Ten questions that expose a fragile integration design | short dual-write snippet | symptom-triage |
 | Substack | Habit: pick one villain per week and look for it in your system | Go looking for one villain a week | `RetryStormTest` numbers | villain-map |
 | InfoQ | Analysis: failure modes interact, and fixes move the problem | How Integration Failures Compound: Ten Failure Modes and Their Interactions | none or one short call | own originals (JPEG) |
-| JavaPro | Test-design walkthrough: attack and defense tests | Testing for duplicates, lost events and retry storms in Java 25 | all test classes | own originals |
+| JavaPro | Test-design walkthrough: attack and defense tests | Testing duplicates, lost events and retry storms in Java 25 | all test classes | own originals |
 | Hashnode | Deep dive into retries: how 100 requests become 900 | How 100 requests become 900: retries under the hood | `RetryStormTest`, `CircuitGuardian` | breaker-states |
 | HackerNoon | Story: a picture-this checkout scene where every component is green | Your dashboard is green and the customer paid twice | `DuplicatorTest`, `DoubleDealerTest` | dual-write-loss, symptom-triage |
 

@@ -23,7 +23,7 @@ You open the dashboard. The order service is green, billing is green and the bro
 
 Then a second ticket lands. Different customer, order confirmed, card fine, and the warehouse has never heard of them.
 
-The shop is fictional, but both bugs are real enough to run. They're in the [integration-heroes-and-villains](https://github.com/wallaceespindola/integration-heroes-and-villains) repo as JUnit tests on Java 25, with an in-memory database and no broker to install. The repo gives each failure mode a comic-book villain, which makes them easier to remember at 4:40 on a Friday. (The patterns that fight them are the heroes, and they have a story of their own.)
+The shop is fictional, but both bugs are real enough to run. They're in the [integration-heroes-and-villains](https://github.com/wallaceespindola/integration-heroes-and-villains) repo as JUnit tests on Java 25, with an in-memory database and no broker to install. The repo gives each failure mode a comic-book villain, which makes them easier to remember at 4:40 on a Friday. (The patterns that fight back are in a companion story.)
 
 ## Ticket one: everyone did their job
 
@@ -81,7 +81,7 @@ The second customer met **The Double Dealer**, the dual write. The order service
 
 ![Sequence diagram of a dual write. The order service inserts and commits the order in the orders database, then tries to publish OrderPlaced to the broker and fails because the process dies or the broker is down. The warehouse never hears about the order](diagrams/dual-write-loss.png)
 
-You've seen this code. You may have approved this code. It's `save()` followed by `publish()`, and it works every time you demo it. Here's what it does on a bad day, from `DoubleDealerTest`:
+You've seen this code, and you may have approved it. It's `save()` followed by `publish()`, and it works every time you demo it. Here's what it does on a bad day, from `DoubleDealerTest`:
 
 ```java
     @Test
@@ -101,7 +101,7 @@ You've seen this code. You may have approved this code. It's `save()` followed b
     }
 ```
 
-One order, zero events. Here you at least get an exception. If the process dies in the gap, there may be nobody left to log one.
+The order is in and the event is gone. Here you at least get an exception. If the process dies in the gap, there may be nobody left to log one.
 
 Swapping the two lines doesn't help. Publish first, and a failed commit gives you an event for an order that doesn't exist, so the warehouse ships headphones to a ghost.
 

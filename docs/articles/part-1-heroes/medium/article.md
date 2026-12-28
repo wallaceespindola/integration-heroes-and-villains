@@ -1,10 +1,10 @@
 <!--
 Medium metadata
 Tags: Software Architecture, Microservices, Distributed Systems, Design Patterns, Software Engineering
-Meta description: Ten integration patterns as characters, each with a declared weakness. An essay on why design discussions improve when the cost of a pattern travels with its name.
+Meta description: Ten integration patterns as characters, each with a declared weakness. Why design discussions improve when the cost of a pattern travels with its name.
 -->
 
-# What if every integration pattern had a weakness we said out loud?
+# What if we said every integration pattern's weakness?
 
 *A pattern's name travels through a project easily. Its cost usually stays behind in a book.*
 
@@ -20,7 +20,7 @@ The nod covers a lot of ground. It accepts that events will reach consumers a li
 
 I think this happens because of how pattern names work. A name is a compression of a problem, a solution and a set of consequences, and in conversation the consequences are the part that gets lost. So I tried an experiment: ten integration patterns cast as comic book heroes, each one with a power and a weakness. The cast, the trade-offs and small runnable Java examples are in [integration-heroes-and-villains](https://github.com/wallaceespindola/integration-heroes-and-villains). This essay is about the weakness half of that sheet, and why I'd like it to be as well known as the power half.
 
-## The name keeps the promise and loses the price
+## The catalogs do list the costs
 
 Pattern catalogs do state the price. The [Azure cloud design patterns catalog](https://learn.microsoft.com/en-us/azure/architecture/patterns/) says it in one plain sentence: "Each cloud design pattern has trade-offs." It goes further and says a pattern is a good fit when its problem matches yours and when its trade-offs are ones you can accept.
 
@@ -101,7 +101,7 @@ Two of the heroes can run without errors and still be wrong, which makes their w
 
 The Translator is the message translator. It converts one system's format into another's, and its flaw is semantic mismatch. In the repo, the first version of an order event carries a decimal amount, and the second carries minor units plus a currency. The number 4990 in the second version means 49.90 euros. Read it with the old contract's assumptions and it's an order of 4,990.00. Every type checks. The field even has a sensible value, only a hundred times too large.
 
-A translator moves structure easily. Meaning has to be agreed between people, then written down, then tested with real examples from both sides. That maintenance never really ends, because both systems keep changing.
+A translator can only move structure. Somebody on each side still has to agree what the number means, and a test with real examples from both systems is the best record of that. That maintenance never really ends, because both systems keep changing.
 
 The Circuit Guardian, a circuit breaker, stops calling a service that keeps failing, which protects the caller and gives the failing service room to recover. Its weakness is the threshold. Set it too sensitive and it cuts off a dependency that had a brief hiccup. Set it too tolerant and it opens after the damage is done. The breaker in the repo opens at a 50% failure rate over a window of 10 calls, and those values suit a small, deterministic test. I wouldn't copy them into a production service, and I'd be a bit suspicious of any breaker whose numbers nobody can explain.
 
@@ -111,7 +111,7 @@ Both cases have the same consequence for a design document. "We use a circuit br
 
 You could do all this with a table. Pattern in one column, weakness in the other, done. I have nothing against the table, and the repo has several.
 
-My reason for the characters is memory. A table row is read once. A guard who protects a vault of messages and sometimes delivers the same one twice is easier to recall three weeks later, when someone proposes an outbox and the table is in a wiki nobody has opened since. Comic book readers also expect the flaw. A hero without a weakness is a boring hero, and we'd do well to be equally bored by a pattern presented without one.
+My reason for the characters is memory. A table row is read once. A guard who protects a vault of messages and sometimes delivers the same one twice is easier to recall three weeks later, when someone proposes an outbox and the table is in a wiki nobody has opened since. Comic book readers also expect the flaw. They'd ask about it if it were missing, and I'd like us to do the same with patterns.
 
 I value a second effect more than the memory aid. When every pattern has a weakness, choosing a pattern becomes choosing which problem you'd rather have. Late events or lost events. A saga to maintain or a larger database transaction. A gateway to look after or access rules repeated in each service. That's a more adult conversation than looking for the best practice, and it leaves room for the answer "neither, we don't have this problem yet".
 
@@ -127,7 +127,7 @@ One weakness per hero is also a simplification. A real queue has more ways to di
 
 Some teams don't need any of this. If two or three people own one application and one database, most of these patterns are solutions to problems they've avoided by staying small. My advice there is to keep the local transaction and come back later.
 
-And the examples have limits. The repo's 20 tests run on an H2 database with no real broker, so they show the logic of a pattern and its flaw. They say nothing about throughput or about how a specific product behaves under load. The Gatekeeper, The Messenger and a full version of The Event Master aren't covered by code at all.
+And the examples have limits. The repo's 21 tests run on an H2 database with no real broker, so they show the logic of a pattern and its flaw. They say nothing about throughput or about how a specific product behaves under load. The Gatekeeper, The Messenger and a full version of The Event Master aren't covered by code at all.
 
 ## Say the second sentence
 
@@ -137,7 +137,7 @@ The second sentence does two useful things. It turns a hidden assumption into a 
 
 The characters are there to be remembered, and I care more about the habit behind them. Patterns are good tools with known costs, and the people who described the patterns already wrote many of those costs down. We can stop leaving them in the book. A companion essay looks at the other side of the universe, the ten failure modes these heroes were drawn to fight.
 
-Which pattern in your current system has a weakness that everybody knows and nobody has written down? I'd like to read about it in the comments.
+Which pattern's cost surprised your team after launch, and was it written down anywhere? I'd like to read about it in the comments.
 
 ---
 
