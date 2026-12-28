@@ -1,0 +1,15 @@
+@startuml
+!include house-style.puml
+title The Double Dealer at work
+
+participant "Order service" as S
+database "Orders DB" as DB
+queue "Broker" as B <<muted>>
+participant "Warehouse" as W
+
+S -> DB : insert order, commit
+DB --> S : ok
+S -x B : publish OrderPlaced
+note right of S : Process dies or broker is down.\nThe order exists, the event doesn't.
+W -> W : never hears about the order
+@enduml

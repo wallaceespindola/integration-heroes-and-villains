@@ -1,0 +1,23 @@
+@startuml
+!include house-style.puml
+title The crash window the limit test reproduces
+
+participant "Outbox table" as O
+participant "OutboxWarden" as W <<accent>>
+participant "Broker lambda" as B
+participant "delivered (list)" as D <<dark>>
+
+W -> O : select unpublished
+O --> W : event, id X
+W -> B : publish(X)
+B -> D : add(X)
+B --> W : throws
+note over O, W #fef2f2 : Never marked as published
+== Second relay ==
+W -> O : select unpublished
+O --> W : event, id X again
+W -> B : publish(X)
+B -> D : add(X)
+W -> O : mark as published
+note over B, D : Two deliveries, one id
+@enduml

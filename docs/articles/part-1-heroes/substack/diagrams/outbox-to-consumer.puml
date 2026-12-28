@@ -1,0 +1,22 @@
+@startuml
+!include house-style.puml
+title At least once, processed once
+
+participant "Order service" as S
+database "Orders DB\norders + outbox" as DB
+participant "The Outbox Warden\n(relay)" as R <<accent>>
+queue "Broker" as B <<muted>>
+participant "The Deduplicator\n(billing)" as C <<accent>>
+
+S -> DB : one transaction:\ninsert order + outbox row
+R -> DB : read unpublished rows
+R -> B : publish m-1
+R -x DB : crash before marking m-1
+note right of R : Safe: a duplicate,\nnot a loss
+R -> DB : restart, read unpublished rows
+R -> B : publish m-1 again
+B -> C : m-1
+C -> C : record id + charge\nin one transaction
+B -> C : m-1 (duplicate)
+C -> C : id already known, skip
+@enduml

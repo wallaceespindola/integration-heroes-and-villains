@@ -1,0 +1,22 @@
+@startuml
+!include house-style.puml
+title Request 4 reaches the threshold
+
+participant "Caller" as C
+participant "Retry\n(outside)" as R <<accent>>
+participant "Circuit breaker\n(inside)" as B
+participant "Failing service" as S <<danger>>
+
+note over B : Requests 1 to 3 made 9 failed calls
+C -> R : call(remoteCall, fallback)
+R -> B : attempt 1
+B -> S : call 10
+S --> B : 503
+note right of B : 10 calls recorded,\nfailure rate 100%: OPEN
+B --> R : failure
+R -> R : backoff with jitter
+R -> B : attempt 2
+B --> R : CallNotPermittedException
+note right of B : The service is not called
+R --> C : not retried, fallback value
+@enduml

@@ -1,0 +1,24 @@
+@startuml
+!include ../../../../diagrams/house-style.puml
+title One slow dependency, four failure modes
+
+participant "Broker" as B
+participant "Billing 1" as B1 <<accent>>
+participant "Billing 2" as B2 <<accent>>
+participant "Card\nservice" as C <<warn>>
+participant "Order\nview" as V <<dark>>
+
+B -> B1 : OrderPlaced v1
+B1 -> C : charge
+note right of C : Slow, but the\ncharge succeeds
+B1 -> C : retries after time-outs
+note over B1, C : **Retry storm:** more load on a slow service
+B -> B2 : redelivers v1, lock expired
+B2 -> C : charge again
+note over B2, C : **Duplicate:** two charges, no shared key
+B -> B : dead-letters v1
+note over B, B1 : **Loss, for now:** no billing result
+B -> V : OrderCancelled v2
+B -> V : replays OrderPlaced v1 to the topic
+note over C, V : **Out of order:** cancelled order is active
+@enduml
